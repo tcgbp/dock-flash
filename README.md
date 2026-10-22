@@ -153,8 +153,12 @@ modules cannot share one require key.
 | `dsh-flash` | `^1.0.0` | regular `dependency` — the panel core |
 
 `dsh.client.inject` is
-`["dsh-flash", "dock-base", "@deepseek-ai/dsh-client-runtime", "@deepseek-ai/dsh-api-remotes", "@deepseek-ai/dsh-api-session-controller"]`,
-and `dsh.bundle.patch` points at `./cordis.patch.yml`.
+`["dsh-flash", "dock-base", "@deepseek-ai/dsh-client-locale", "@deepseek-ai/dsh-api-remotes", "@deepseek-ai/dsh-api-session-controller"]`,
+and `dsh.bundle.patch` points at `./cordis.patch.yml`. The official locale runtime is a load-order hint only,
+never a peer dependency: DSH checks every `@deepseek-ai/dsh*` peer against its **own** runtime version, so
+declaring one can disable the whole plugin. The adapter claims **no locale namespace of its own** — every
+string comes from the core's `panel.i18n`, which is itself a proxy over that service, so the language stays
+DSH's to decide either way.
 
 ## Troubleshooting
 
@@ -183,6 +187,14 @@ pnpm run check:overlay  # adapter mount behavioural checks
 
 For development rules and constraints, see [AGENTS.md](./AGENTS.md). For what
 changed in each release, see [CHANGELOG.md](./CHANGELOG.md).
+
+## dsh-market listing screenshot (optional)
+
+If you want a screenshot on the plugin-market card, add a `screenshots.json` at the
+repository root (next to `package.json`) and put the images in a `screenshots/`
+directory. This is optional and needs **no extra pull request** to the registry —
+the market reads `screenshots.json` from your own repository. Example and enabling
+steps: [docs/screenshots.md](./docs/screenshots.md).
 
 ## License
 
