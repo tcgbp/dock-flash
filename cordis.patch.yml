@@ -35,9 +35,10 @@
 # The entry id IS the settings namespace (docs/refactor-plan-core-adapter-split.md
 # §1.4, D1=M1). `dock-flash` is the id every published preference of this panel
 # already lives under — panel order, active skin, trigger position, alert
-# thresholds, and the `/plugins/dock-flash/…` routes — so keeping it means a
-# profile that upgrades across the split migrates nothing. The core's own
-# `cordis.patch.yml` derives the same id for the same reason.
+# thresholds — and the HTTP host routes now live under `/plugins/dsh-flash/…`,
+# so keeping the id means a profile that upgrades across the split migrates
+# nothing. The core's own `cordis.patch.yml` derives the same id for the same
+# reason.
 - insert:
     # 1. The panel core. `name` is its package name; the id stays `dock-flash`.
     - id: dock-flash

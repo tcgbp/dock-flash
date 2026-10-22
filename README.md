@@ -12,7 +12,7 @@
 
 | Package | Role | Depends on dock-base? |
 | --- | --- | --- |
-| [`dsh-flash`](https://github.com/tcgbp/dsh-flash) **v1** | The panel **core**. Owns the React panel, the `quickControl` registry, the skin system, the alert surfaces, the standalone ⚡ and the whole host half (settings namespace, `/plugins/dock-flash/…` routes). | No — runs on its own |
+| [`dsh-flash`](https://github.com/tcgbp/dsh-flash) **v1** | The panel **core**. Owns the React panel, the `quickControl` registry, the skin system, the alert surfaces, the standalone ⚡ and the whole host half (settings namespace, `/plugins/dsh-flash/…` routes). | No — runs on its own |
 | **`dock-flash` v3** (this package) | The thin **adapter**. Registers the panel into a dock-base Workbench and claims it from the core. Publishes no service of its own. | Yes — `dock-base` is a **non-optional** peer |
 
 The two halves meet at exactly one object: the core's `dockFlashPanel` service. The
@@ -136,10 +136,11 @@ disk — but without the first row an adapter-only install would load no core pl
 and publish no `dockFlashPanel`, and the adapter's watchdog would simply run out.
 
 **Why the id stays `dock-flash`.** The entry id **is** the settings namespace.
-Consequently the settings namespace, the `dock-flash:*` switch ids, the
-`dock-flash:…` localStorage keys and the `/plugins/dock-flash/…` host routes all
-legitimately stay `dock-flash`. **That is not a bug — do not "correct" those
-strings anywhere.** Keeping the id is what makes the split migration-free.
+Consequently the settings namespace, the `dock-flash:*` switch ids and the
+`dock-flash:…` localStorage keys all legitimately stay `dock-flash`; the HTTP
+host routes, by contrast, moved to `/plugins/dsh-flash/…`. **That is not a bug —
+do not "correct" those strings anywhere.** Keeping the id is what makes the split
+migration-free.
 
 The client module id is `dock-flash`; the core's is `dsh-flash` — two client
 modules cannot share one require key.

@@ -93,8 +93,9 @@ Rules:
   would compose the core twice. The core defends itself with an idempotent `apply()` that returns early when
   `ctx.get('dockFlashPanel')` already exists.
 - **The core's row id stays `dock-flash`, not `dsh-flash`.** An entry id **is** the settings namespace, so
-  `dock-flash` is what every already-published preference and every `/plugins/dock-flash/…` route lives
-  under; keeping it means an upgrade migrates nothing. Only the row's `name` is `dsh-flash`.
+  `dock-flash` is what every already-published preference lives under; the HTTP host routes, by contrast,
+  live under `/plugins/dsh-flash/…`. Keeping the id means an upgrade migrates nothing. Only the row's
+  `name` is `dsh-flash`.
 - **A client bundle attaches only to a composed row whose specifier is the bare package name** — which is
   also why this package needs its own host row at all.
 - **A non-`insert` patch's `name:` is an ASSERTION about the target row's current `name`, not a rename.** A

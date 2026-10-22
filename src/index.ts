@@ -5,7 +5,7 @@
 // `ctx.workbench` in `lib/client.js`; there is no host-side service, no
 // settings namespace and no HTTP route here. Those belong to the panel core
 // (`dsh-flash`), which owns the `dock-flash` entry id and therefore the
-// `dock-flash` settings namespace and the `/plugins/dock-flash/…` routes, so
+// `dock-flash` settings namespace and the `/plugins/dsh-flash/…` routes, so
 // every preference a user already has keeps working across the split.
 //
 // The host half exists for exactly one reason: a client bundle is attached to

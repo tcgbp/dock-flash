@@ -10,7 +10,7 @@
 
 | 包 | 角色 | 依赖 dock-base？ |
 | --- | --- | --- |
-| [`dsh-flash`](https://github.com/tcgbp/dsh-flash) **v1** | 面板**核心**。拥有 React 面板、`quickControl` 注册表、皮肤系统、告警表面、独立模式 ⚡，以及整个 Host 半（设置命名空间、`/plugins/dock-flash/…` 路由）。 | 否 —— 可单独运行 |
+| [`dsh-flash`](https://github.com/tcgbp/dsh-flash) **v1** | 面板**核心**。拥有 React 面板、`quickControl` 注册表、皮肤系统、告警表面、独立模式 ⚡，以及整个 Host 半（设置命名空间、`/plugins/dsh-flash/…` 路由）。 | 否 —— 可单独运行 |
 | **`dock-flash` v3**（本包） | 很薄的**适配器**。把面板注册进 dock-base 工作台，并向核心认领它。自身不发布任何服务。 | 是 —— `dock-base` 是**非可选** peer |
 
 两半只在一个对象上会合：核心的 `dockFlashPanel` 服务。适配器只通过该服务上的 `panel.*`
@@ -117,9 +117,9 @@ profile 行上，因此没有宿主入口点的包就没有可挂载其浏览器
 看门狗只能空等到超时。
 
 **为什么 id 保留 `dock-flash`。** 条目 id **就是**设置命名空间。因此设置命名空间、
-`dock-flash:*` 开关 id、`dock-flash:…` 的 localStorage 键以及 `/plugins/dock-flash/…` 宿主路由
-全都合理地保留 `dock-flash`。**这不是 bug —— 不要在任何地方「纠正」这些字符串。** 保留该 id 正是
-这次拆分无需迁移的原因。
+`dock-flash:*` 开关 id、`dock-flash:…` 的 localStorage 键全都合理地保留 `dock-flash`；
+而 HTTP 宿主路由则随核心改到 `/plugins/dsh-flash/…`。**这不是 bug —— 不要在任何地方
+「纠正」这些字符串。** 保留该 id 正是这次拆分无需迁移的原因。
 
 客户端模块 id 是 `dock-flash`，核心的是 `dsh-flash` —— 两个客户端模块不能共用同一个 require 键。
 
