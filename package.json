@@ -54,7 +54,8 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "check:docs": "node scripts/check-docs-size.mjs",
-    "check:overlay": "node scripts/check-adapter-mount.mjs"
+    "check:overlay": "node scripts/check-adapter-mount.mjs",
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
     "dsh-flash": "^1.0.0"
