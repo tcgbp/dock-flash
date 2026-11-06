@@ -30,20 +30,23 @@
 # it a no-op rather than a double mount. Do NOT rely on that. A profile installs
 # exactly ONE of the two: the adapter alone, or the core alone.
 #
-# WHY THE ID IS `dock-flash` AND NOT `dsh-flash`
-# ----------------------------------------------
+# WHY THE ID IS `dsh-flash`, NOT A SECOND `dock-flash`
+# ----------------------------------------------------
 # The entry id IS the settings namespace (docs/refactor-plan-core-adapter-split.md
-# §1.4, D1=M1). `dock-flash` is the id every published preference of this panel
-# already lives under — panel order, active skin, trigger position, alert
-# thresholds — and the HTTP host routes now live under `/plugins/dsh-flash/…`,
-# so keeping the id means a profile that upgrades across the split migrates
-# nothing. The core's own `cordis.patch.yml` derives the same id for the same
-# reason.
+# §1.4, D1=M1). After the split the core package was renamed to `dsh-flash`, and
+# the core's own `cordis.patch.yml` derives `dsh-flash` as its row id — the
+# namespace every published preference of this panel (panel order, active skin,
+# trigger position, alert thresholds) now lives under. This row inserts THAT
+# core, so it must derive the SAME id: a profile that installs the core alone and
+# one that installs it via this adapter must land on one namespace, or the two
+# paths would split the user's settings. (The HTTP host routes live under
+# `/plugins/dsh-flash/…` — the package name.)
 - insert:
-    # 1. The panel core. `name` is its package name; the id stays `dock-flash`.
-    - id: dock-flash
+    # 1. The panel core. `name` is its package name; the id mirrors the core's
+    #    own patch (`dsh-flash`) so both install paths share one namespace.
+    - id: dsh-flash
       name: dsh-flash
-    # 2. This adapter. A distinct id because the core already owns `dock-flash`,
+    # 2. This adapter. A distinct id because the core already owns `dsh-flash`,
     #    and its `name` is this package — which is what attaches `lib/client.js`
     #    to a row, and the reason this host half exists at all.
     - id: dock-flash-adapter
