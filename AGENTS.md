@@ -77,7 +77,7 @@ node scripts/check-adapter-mount.mjs
 `cordis.patch.yml` must insert **two** rows:
 
 ```yaml
-- id: dock-flash
+- id: dsh-flash
   name: dsh-flash
 - id: dock-flash-adapter
   name: dock-flash
@@ -88,14 +88,17 @@ Rules:
 - **A HOISTED package is not a COMPOSED row.** DSH composes the rows a profile names plus the rows a
   composed package's own bundle patch inserts. Nothing walks a dependency's `dsh.bundle.patch` merely
   because the dependency is on disk. So without row 1, an adapter-only install puts the core on disk, loads
-  no core plugin and publishes no `dshFlashPanel` — and the adapter just waits out its watchdog.
-- **`insert` appends literally and does NOT dedupe by id.** A second patch layer inserting `id: dock-flash`
+  no core plugin and publishes no `dockFlashPanel` — and the adapter just waits out its watchdog.
+- **`insert` appends literally and does NOT dedupe by id.** A second patch layer inserting `id: dsh-flash`
   would compose the core twice. The core defends itself with an idempotent `apply()` that returns early when
-  `ctx.get('dshFlashPanel')` already exists.
-- **The core's row id stays `dock-flash`, not `dsh-flash`.** An entry id **is** the settings namespace, so
-  `dock-flash` is what every already-published preference lives under; the HTTP host routes, by contrast,
-  live under `/plugins/dsh-flash/…`. Keeping the id means an upgrade migrates nothing. Only the row's
-  `name` is `dsh-flash`.
+  `ctx.get('dockFlashPanel')` already exists.
+- **The core's row id mirrors the core package's own id (`dsh-flash`).** An entry id **is** the settings
+  namespace. After the split the core package was renamed to `dsh-flash` and its own `cordis.patch.yml`
+  derives `dsh-flash` as its row id — where every published preference of this panel (panel order, active
+  skin, trigger position, alert thresholds) lives — while the HTTP host routes live under
+  `/plugins/dsh-flash/…`. This row inserts THAT core, so it must derive the SAME id: a profile that installs
+  the core alone and one that installs it via this adapter must land on one namespace, or the two paths would
+  split the user's settings. The adapter's OWN row keeps a distinct id (`dock-flash-adapter`).
 - **A client bundle attaches only to a composed row whose specifier is the bare package name** — which is
   also why this package needs its own host row at all.
 - **A non-`insert` patch's `name:` is an ASSERTION about the target row's current `name`, not a rename.** A
@@ -213,16 +216,16 @@ failure: `panel.i18n` always exists, because the core always publishes it.
 
 ## Upgrade hazard: the `^2` profile's panel row
 
-After the split the core's specifier changed from `dock-flash` to `dsh-flash`, but a `^2` profile's
-`cordis.patch.yml` panel entry is still `- id: dock-flash` / `name: dock-flash`. Because a patch `name:` is
-an **assertion**, DSH prints:
+After the split the core package was renamed, and its row id moved from `dock-flash` to `dsh-flash`.
+A `^2` profile's `cordis.patch.yml` panel entry is still `- id: dock-flash` / `name: dock-flash`. Because a
+patch `name:` is an **assertion**, DSH prints:
 
 ```
 patch: name mismatch for "dock-flash" (expected "dsh-flash", got "dock-flash"), skipping
 ```
 
 and DROPS the entire `config:` block — silently reverting panel order, skin and trigger settings. **The fix
-is to change that entry's `name:` to `dsh-flash` and KEEP `id: dock-flash`.**
+is to change that entry to match the core's row: `- id: dsh-flash` / `name: dsh-flash`.**
 
 Related: DSH applies layers in the order **bundle, profile, home, CLI**. For a non-`insert` patch the profile
 layer is applied last, so it wins.
