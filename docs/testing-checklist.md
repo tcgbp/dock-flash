@@ -57,7 +57,7 @@ run there.
    release up to the fix. Both `ctx.inject` callbacks are wrapped precisely so this line exists.
 
 3. **A missing core is loud, at 2000 ms, and names both things.** Uninstall/rename `dsh-flash` and
-   reload: after ~2 s the console must print `[dock-flash] the core panel service (dockFlashPanel)
+   reload: after ~2 s the console must print `[dock-flash] the core panel service (dshFlashPanel)
    never arrived …` including the `dsh plugin install dsh-flash` instruction. It must **not** look
    like "the adapter is not installed" — the host plugin's `inject` stays `[]` so cordis never skips
    `apply()`.

@@ -3,7 +3,7 @@
 > 如何从你的 DSH 插件注册快捷控制开关，**无需对 dsh-flash 强依赖**。
 
 ---
-> **自核心/适配器拆分以来：** 下文描述的包是 `dsh-flash`。它拥有 `quickControl` 注册表，而 `dock-flash` 现在是挂载面板的 dock-base 适配器——安装 `dock-flash` 会一并拉入 `dsh-flash`。服务名、`dock-flash:ready` 事件和 `dock-flash:*` 开关 id 都刻意保留旧名，因此已经针对它们发布的一切都无需改动。唯一改变的是 `dsh.client.inject` 条目：客户端模块图的行 id 就是它的包名，所以必须写成 `"dsh-flash"`。
+> **自核心/适配器拆分以来：** 下文描述的包是 `dsh-flash`。它拥有 `quickControl` 注册表并发布 `dshFlashPanel` 面板服务，而 `dock-flash` 现在是挂载面板的 dock-base 适配器——安装 `dock-flash` 会一并拉入 `dsh-flash`。面板服务已更名为 `dshFlashPanel`（版本 1），其就绪事件现在是 `dsh-flash:ready`；适配器包名 `dock-flash` 和 `dock-flash:*` 开关 id 前缀保留旧名，因此已发布的开关无需改动。`dsh.client.inject` 条目必须写成 `"dsh-flash"`：客户端模块图的行 id 就是它的包名。
 
 ## 概述
 
@@ -33,7 +33,7 @@ exports.inject = []
 
 你的插件通过两种机制在运行时发现 dsh-flash：
 
-1. **被动方式**：监听 `dock-flash:ready` 事件
+1. **被动方式**：监听 `dsh-flash:ready` 事件
 2. **主动方式**：调用 `ctx.get('quickControl')` 立即检查
 
 ---
@@ -65,8 +65,8 @@ exports.apply = function (ctx) {
     }, 'my-plugin: cleanup')
   }
 
-  // 1. 被动：监听 dock-flash:ready 事件（覆盖我们先加载的情况）
-  var off = ctx.on('dock-flash:ready', registerMySwitches)
+  // 1. 被动：监听 dsh-flash:ready 事件（覆盖我们先加载的情况）
+  var off = ctx.on('dsh-flash:ready', registerMySwitches)
 
   // 2. 主动：检查 dsh-flash 是否已经加载（覆盖它先加载的情况）
   var registry = ctx.get('quickControl')
@@ -299,7 +299,7 @@ window.__ModuleLoader__.load({
       }
 
       // 双重发现：被动（事件）+ 主动（ctx.get）
-      var off = ctx.on('dock-flash:ready', registerSwitches)
+      var off = ctx.on('dsh-flash:ready', registerSwitches)
       var registry = ctx.get('quickControl')
       if (registry) registerSwitches(registry)
 
@@ -330,7 +330,7 @@ window.__ModuleLoader__.load({
 
 | 事件 | 载荷 | 触发时机 |
 |---|---|---|
-| `dock-flash:ready` | `QuickControlRegistry` | dsh-flash 创建并发布 `quickControl` 服务后触发一次 |
+| `dsh-flash:ready` | `QuickControlRegistry` | dsh-flash 创建并发布 `quickControl` 服务后触发一次 |
 
 ---
 

@@ -3,7 +3,7 @@
 // WHY THIS EXISTS, and not another checklist item: the core/adapter split
 // (`docs/refactor-plan-core-adapter-split.md`) created a failure mode that has no
 // runtime symptom. The adapter is a SEPARATE plugin now, and it consumes the panel
-// through a cordis service (`dockFlashPanel`) that the `dsh-flash` core publishes.
+// through a cordis service (`dshFlashPanel`) that the `dsh-flash` core publishes.
 // When that service never arrives — the core's host row composed but its client half
 // never loaded — `apply()` used to do nothing observable: the page looked exactly like
 // "dock-flash is not installed", the panel was simply absent, and no error was thrown.
@@ -169,7 +169,7 @@ function makeLocale() {
   return { locale: port, registrations }
 }
 
-// The `dockFlashPanel` service, built to the exact shape lib/client.js consumes.
+// The `dshFlashPanel` service, built to the exact shape lib/client.js consumes.
 function makePanel() {
   const hostCalls = []
   const i18nListeners = []
@@ -350,16 +350,16 @@ section('2. Service absent — the loud failure (the split\'s silent no-op)')
 const h2 = scenario({ boot: { entries: [{ id: 'dock-base' }] }, workbench: true })
 let threw2 = null
 try { h2.mod.apply(h2.ctx) } catch (e) { threw2 = e }
-check('apply() does not throw when the dockFlashPanel service never arrives', !threw2, threw2 && threw2.message)
-check("ctx.inject was called with deps exactly ['dockFlashPanel']",
-  h2.injections.length === 1 && depsEq(h2.injections[0].deps, ['dockFlashPanel']),
+check('apply() does not throw when the dshFlashPanel service never arrives', !threw2, threw2 && threw2.message)
+check("ctx.inject was called with deps exactly ['dshFlashPanel']",
+  h2.injections.length === 1 && depsEq(h2.injections[0].deps, ['dshFlashPanel']),
   JSON.stringify(h2.injections.map((i) => i.deps)))
 check('the watchdog timer was armed with delay exactly 2000',
   h2.timers.timers.length === 1 && h2.timers.timers[0].ms === 2000,
   JSON.stringify(h2.timers.timers.map((t) => t.ms)))
 h2.timers.fire(2000)
-check('firing the watchdog emits console.error naming dockFlashPanel',
-  anyLine(h2.lines.error, /dockFlashPanel/), JSON.stringify(h2.lines.error))
+check('firing the watchdog emits console.error naming dshFlashPanel',
+  anyLine(h2.lines.error, /dshFlashPanel/), JSON.stringify(h2.lines.error))
 check('firing the watchdog emits console.error naming dsh-flash',
   anyLine(h2.lines.error, /dsh-flash/))
 
@@ -370,9 +370,9 @@ let threw3 = null
 try { h3.mod.apply(h3.ctx) } catch (e) { threw3 = e }
 check('apply() does not throw', !threw3, threw3 && threw3.message)
 const inj3 = h3.injections[0]
-check("ctx.inject was called with deps exactly ['dockFlashPanel']",
-  !!inj3 && depsEq(inj3.deps, ['dockFlashPanel']), inj3 && JSON.stringify(inj3.deps))
-fire(h3, ['dockFlashPanel'], { dockFlashPanel: h3.panel })
+check("ctx.inject was called with deps exactly ['dshFlashPanel']",
+  !!inj3 && depsEq(inj3.deps, ['dshFlashPanel']), inj3 && JSON.stringify(inj3.deps))
+fire(h3, ['dshFlashPanel'], { dshFlashPanel: h3.panel })
 check('panel.host.claim called exactly once', count(h3.hostCalls, 'claim') === 1, JSON.stringify(h3.hostCalls))
 check('the returned lease\'s confirm called exactly once', count(h3.hostCalls, 'lease.confirm') === 1)
 check('registerPanel called exactly once', h3.callsOf('registerPanel').length === 1)
@@ -415,7 +415,7 @@ section('5. dock-base absent')
 const h5 = scenario({ boot: { entries: [] }, workbench: false })
 let threw5 = null
 try { h5.mod.apply(h5.ctx) } catch (e) { threw5 = e }
-fire(h5, ['dockFlashPanel'], { dockFlashPanel: h5.panel })
+fire(h5, ['dshFlashPanel'], { dshFlashPanel: h5.panel })
 check('apply() does not throw', !threw5, threw5 && threw5.message)
 check('panel.host.claim is NOT called', count(h5.hostCalls, 'claim') === 0, JSON.stringify(h5.hostCalls))
 check('a console.warn mentions dock-base', anyLine(h5.lines.warn, /dock-base/), JSON.stringify(h5.lines.warn))
@@ -424,7 +424,7 @@ check('a console.warn mentions dock-base', anyLine(h5.lines.warn, /dock-base/), 
 section('6. Workbench late — dock-base installed but its service not yet here')
 const h6 = scenario({ boot: { entries: [{ id: 'dock-base' }] }, workbench: false })
 h6.mod.apply(h6.ctx)
-fire(h6, ['dockFlashPanel'], { dockFlashPanel: h6.panel })
+fire(h6, ['dshFlashPanel'], { dshFlashPanel: h6.panel })
 check('a console.log mentions waiting for the workbench service',
   anyLine(h6.lines.log, /waiting for the workbench/i), JSON.stringify(h6.lines.log))
 const injWb = h6.injections.find((i) => depsEq(i.deps, ['workbench']))
@@ -440,7 +440,7 @@ check('workbench arrival also claims the panel exactly once', count(h6.hostCalls
 // The manifest fallback: boot entries say nothing, but the module graph does.
 const h6b = scenario({ boot: { entries: [] }, graphRows: new Map([['dock-base', {}]]), workbench: false })
 h6b.mod.apply(h6b.ctx)
-fire(h6b, ['dockFlashPanel'], { dockFlashPanel: h6b.panel })
+fire(h6b, ['dshFlashPanel'], { dshFlashPanel: h6b.panel })
 check('the ctx.get("modules").graphRows fallback also detects dock-base',
   h6b.injections.some((i) => depsEq(i.deps, ['workbench'])),
   JSON.stringify(h6b.injections.map((i) => i.deps)))
@@ -450,7 +450,7 @@ section('7. Version mismatch — panel speaks 2, adapter speaks 1')
 const h7 = scenario({ panelVersion: 2, boot: { entries: [{ id: 'dock-base' }] }, workbench: true })
 let threw7 = null
 try { h7.mod.apply(h7.ctx) } catch (e) { threw7 = e }
-fire(h7, ['dockFlashPanel'], { dockFlashPanel: h7.panel })
+fire(h7, ['dshFlashPanel'], { dshFlashPanel: h7.panel })
 check('apply() does not throw', !threw7, threw7 && threw7.message)
 check('a console.warn complains about the version', anyLine(h7.lines.warn, /version/i), JSON.stringify(h7.lines.warn))
 check('panel.host.claim is NOT called', count(h7.hostCalls, 'claim') === 0, JSON.stringify(h7.hostCalls))
@@ -462,7 +462,7 @@ check('nothing was registered with wb',
 section('8. Dock-hidden detach — the whole-host release IS correct here')
 const h8 = scenario({ boot: { entries: [{ id: 'dock-base' }] }, workbench: true })
 h8.mod.apply(h8.ctx)
-fire(h8, ['dockFlashPanel'], { dockFlashPanel: h8.panel })
+fire(h8, ['dshFlashPanel'], { dshFlashPanel: h8.panel })
 const before8 = h8.hostCalls.length
 h8.setHidden(['dock-flash'])
 h8.fireSetting()
@@ -484,7 +484,7 @@ const h9 = scenario({ boot: { entries: [{ id: 'dock-base' }] }, workbench: true,
 let threw9 = null
 try { h9.mod.apply(h9.ctx) } catch (e) { threw9 = e }
 check('apply() does not throw with the official locale service present', !threw9, threw9 && threw9.message)
-fire(h9, ['dockFlashPanel'], { dockFlashPanel: h9.panel })
+fire(h9, ['dshFlashPanel'], { dshFlashPanel: h9.panel })
 check('the adapter registers NOTHING with the official locale service',
   h9.localeRegistrations.length === 0, JSON.stringify(h9.localeRegistrations))
 check('the adapter never resolves the locale service at all',
@@ -573,7 +573,7 @@ check('lib/client.js never reads a service off ctx by property access',
 // boot batch — and it used to mount nothing.
 const h10 = scenario({ boot: { entries: [{ id: 'dock-base' }] }, workbench: true, locale: false })
 let threw10 = null
-try { h10.mod.apply(h10.ctx); fire(h10, ['dockFlashPanel'], { dockFlashPanel: h10.panel }) } catch (e) { threw10 = e }
+try { h10.mod.apply(h10.ctx); fire(h10, ['dshFlashPanel'], { dshFlashPanel: h10.panel }) } catch (e) { threw10 = e }
 check('a boot without the official locale service does not throw', !threw10, threw10 && threw10.message)
 check('a boot without the official locale service still claims the panel once',
   count(h10.hostCalls, 'claim') === 1, JSON.stringify(h10.hostCalls))
@@ -584,7 +584,7 @@ check('that mount reports no error', h10.lines.error.length === 0, JSON.stringif
 // And the same must hold when the service IS there — the throw was unconditional.
 const h10b = scenario({ boot: { entries: [{ id: 'dock-base' }] }, workbench: true, locale: true })
 let threw10b = null
-try { h10b.mod.apply(h10b.ctx); fire(h10b, ['dockFlashPanel'], { dockFlashPanel: h10b.panel }) } catch (e) { threw10b = e }
+try { h10b.mod.apply(h10b.ctx); fire(h10b, ['dshFlashPanel'], { dshFlashPanel: h10b.panel }) } catch (e) { threw10b = e }
 check('a boot WITH the official locale service does not throw', !threw10b, threw10b && threw10b.message)
 check('a boot with the official locale service still performs all five registrations',
   allRegistered(h10b), regCounts(h10b))
@@ -596,7 +596,7 @@ check('a boot with the official locale service still performs all five registrat
 const h10c = scenario({ boot: { entries: [{ id: 'dock-base' }] }, workbench: true, locale: true })
 h10c.locale.register = () => { throw new Error('locale namespace "dock-flash" already has locale "zh"') }
 let threw10c = null
-try { h10c.mod.apply(h10c.ctx); fire(h10c, ['dockFlashPanel'], { dockFlashPanel: h10c.panel }) } catch (e) { threw10c = e }
+try { h10c.mod.apply(h10c.ctx); fire(h10c, ['dshFlashPanel'], { dshFlashPanel: h10c.panel }) } catch (e) { threw10c = e }
 check('a locale service that refuses registration does not abort the mount',
   allRegistered(h10c), regCounts(h10c))
 check('a refusing locale service produces no warning, because it is never called',

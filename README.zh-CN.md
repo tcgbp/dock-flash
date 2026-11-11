@@ -13,7 +13,7 @@
 | [`dsh-flash`](https://github.com/tcgbp/dsh-flash) **v1** | 面板**核心**。拥有 React 面板、`quickControl` 注册表、皮肤系统、告警表面、独立模式 ⚡，以及整个 Host 半（设置命名空间、`/plugins/dsh-flash/…` 路由）。 | 否 —— 可单独运行 |
 | **`dock-flash` v3**（本包） | 很薄的**适配器**。把面板注册进 dock-base 工作台，并向核心认领它。自身不发布任何服务。 | 是 —— `dock-base` 是**非可选** peer |
 
-两半只在一个对象上会合：核心的 `dockFlashPanel` 服务。适配器只通过该服务上的 `panel.*`
+两半只在一个对象上会合：核心的 `dshFlashPanel` 服务。适配器只通过该服务上的 `panel.*`
 读取面板，从不触及核心内部，因此边界是一个封闭集合。
 
 | 你想要什么 | 安装 | 你得到什么 |
@@ -43,7 +43,7 @@
 ## 这个适配器做什么
 
 `lib/client.js`（470 行）就是整个浏览器半：原来的 `//#region DockAdapter` 区块被提升为一个包。
-它消费核心的 `dockFlashPanel` 服务，并且恰好做 **五** 个 `ctx.workbench` 注册：
+它消费核心的 `dshFlashPanel` 服务，并且恰好做 **五** 个 `ctx.workbench` 注册：
 
 | 注册项 | API | Id | 细节 |
 | --- | --- | --- | --- |
@@ -53,7 +53,7 @@
 | 编辑器视图 | `ctx.workbench.registerEditorView()` | `dock-flash:quick-control` | 可拖出为浮动窗口 |
 | 命令 | `ctx.workbench.registerCommand()` | `dock-flash:openQuickControl` | 以浮动方式打开该视图 |
 
-**它不发布任何东西** —— 没有 `quickControl`，也没有 `dockFlashPanel`。它渲染的面板被包在核心的
+**它不发布任何东西** —— 没有 `quickControl`，也没有 `dshFlashPanel`。它渲染的面板被包在核心的
 `ErrorBoundary` 里，并使用核心的 `panel.Header` 与 `panel.icon`；用户设置只通过 `panel.i18n` /
 面板服务读取。
 
@@ -70,7 +70,7 @@ dock 隐藏路径上调用（当 `wb.getHiddenPluginIds()` 含 `dock-flash` 时�
 
 如果 `workbench` 服务还没到达，适配器用 `ctx.inject(['workbench'], …)` 订阅，并在它到达时挂载，
 而不是假设加载顺序；「服务稍后到」和「没装 dock-base」被区分开来。适配器还会拒绝
-`version !== 1` 的 `dockFlashPanel`，宁可保留核心的 ⚡，也不画出半个面板。
+`version !== 1` 的 `dshFlashPanel`，宁可保留核心的 ⚡，也不画出半个面板。
 
 ## Host 半
 
@@ -89,13 +89,13 @@ export function apply(_ctx: Context): void {
 命名空间归它所有。这个文件只为一个原因存在：client bundle 会挂在一条以裸包名为 specifier 的
 profile 行上，因此没有宿主入口点的包就没有可挂载其浏览器半的行。
 
-**`inject: []` 是有意为之。** 在其中声明 `dockFlashPanel` 会让 cordis 在服务缺席时静默跳过
+**`inject: []` 是有意为之。** 在其中声明 `dshFlashPanel` 会让 cordis 在服务缺席时静默跳过
 `apply()`，于是「装坏了」看起来就和「没装」一模一样。因此 `apply` 改用
-`ctx.inject(['dockFlashPanel'], …)` 解析服务，并装上 **2000 ms 看门狗**，让它在失效时大声报错、
+`ctx.inject(['dshFlashPanel'], …)` 解析服务，并装上 **2000 ms 看门狗**，让它在失效时大声报错、
 而不是静默无操作：
 
 ```
-[dock-flash] the core panel service (dockFlashPanel) never arrived — the dsh-flash core is not installed, or its client half did not load. The panel will not be mounted into the workbench. Install or reinstall it with `dsh plugin install dsh-flash`, then reload.
+[dock-flash] the core panel service (dshFlashPanel) never arrived — the dsh-flash core is not installed, or its client half did not load. The panel will not be mounted into the workbench. Install or reinstall it with `dsh plugin install dsh-flash`, then reload.
 ```
 
 ## 两行如何被组装
@@ -113,7 +113,7 @@ profile 行上，因此没有宿主入口点的包就没有可挂载其浏览器
 **为什么核心行在这里。** 被提升（hoisted）的包不是被组装的行。DSH 组装 profile 点名的行，加上
 被组装包自身 bundle patch 插入的行；仅仅因为某个依赖存在，并不会有任何东西去走它的
 `dsh.bundle.patch`。`dsh-flash` 是真正的 `dependencies` 条目，所以它会落到磁盘上 —— 但若没有
-第一行，一次「只装适配器」的安装会加载不了任何核心插件、发布不了 `dockFlashPanel`，适配器的
+第一行，一次「只装适配器」的安装会加载不了任何核心插件、发布不了 `dshFlashPanel`，适配器的
 看门狗只能空等到超时。
 
 **为什么 id 保留 `dock-flash`。** 条目 id **就是**设置命名空间。因此设置命名空间、

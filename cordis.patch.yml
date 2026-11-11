@@ -17,7 +17,7 @@
 # the rows a composed package's own bundle patch inserts. Nothing walks a
 # dependency's `dsh.bundle.patch` just because the dependency is present. So
 # without row 1 an adapter-only install would place the core on disk, load no
-# core plugin, publish no `dockFlashPanel` service, and leave the browser half
+# core plugin, publish no `dshFlashPanel` service, and leave the browser half
 # of the adapter waiting out its watchdog. The core's own patch inserts this
 # same row for the standalone-⚡-only install.
 #
@@ -26,7 +26,7 @@
 # BOTH `dsh-flash` and `dock-flash` in `dsh.profile.bundles` composes this row
 # TWICE. That is survivable but not free: both rows carry `name: dsh-flash`, so
 # they share one Loader source and one client bundle, and the core's idempotent
-# `apply()` (early return when `ctx.get('dockFlashPanel')` exists) is what keeps
+# `apply()` (early return when `ctx.get('dshFlashPanel')` exists) is what keeps
 # it a no-op rather than a double mount. Do NOT rely on that. A profile installs
 # exactly ONE of the two: the adapter alone, or the core alone.
 #

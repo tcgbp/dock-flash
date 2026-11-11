@@ -15,7 +15,7 @@
 | [`dsh-flash`](https://github.com/tcgbp/dsh-flash) **v1** | The panel **core**. Owns the React panel, the `quickControl` registry, the skin system, the alert surfaces, the standalone ⚡ and the whole host half (settings namespace, `/plugins/dsh-flash/…` routes). | No — runs on its own |
 | **`dock-flash` v3** (this package) | The thin **adapter**. Registers the panel into a dock-base Workbench and claims it from the core. Publishes no service of its own. | Yes — `dock-base` is a **non-optional** peer |
 
-The two halves meet at exactly one object: the core's `dockFlashPanel` service. The
+The two halves meet at exactly one object: the core's `dshFlashPanel` service. The
 adapter reads the panel through `panel.*` on that service and never reaches into the
 core's internals, so the boundary is a closed set.
 
@@ -52,7 +52,7 @@ core's internals, so the boundary is a closed set.
 
 `lib/client.js` (470 lines) is the whole browser half: the former
 `//#region DockAdapter` block promoted to a package. It consumes the core's
-`dockFlashPanel` service and makes exactly **five** `ctx.workbench` registrations:
+`dshFlashPanel` service and makes exactly **five** `ctx.workbench` registrations:
 
 | Registration | API | Id | Details |
 | --- | --- | --- | --- |
@@ -62,7 +62,7 @@ core's internals, so the boundary is a closed set.
 | Editor view | `ctx.workbench.registerEditorView()` | `dock-flash:quick-control` | draggable to a floating window |
 | Command | `ctx.workbench.registerCommand()` | `dock-flash:openQuickControl` | opens the view floating |
 
-**It publishes nothing** — no `quickControl`, no `dockFlashPanel`. The panel it
+**It publishes nothing** — no `quickControl`, no `dshFlashPanel`. The panel it
 renders is wrapped in the core's `ErrorBoundary` and uses the core's `panel.Header`
 and `panel.icon`; user settings are read through `panel.i18n` / the panel service
 only.
@@ -84,7 +84,7 @@ the second one that still held it. A per-mount disposer releases exactly one cla
 If the `workbench` service has not arrived yet, the adapter subscribes with
 `ctx.inject(['workbench'], …)` and mounts when it does, rather than assuming a load
 order; "the service is coming" and "dock-base is not installed" stay distinct. The
-adapter also refuses a `dockFlashPanel` whose `version !== 1`, leaving the core's ⚡
+adapter also refuses a `dshFlashPanel` whose `version !== 1`, leaving the core's ⚡
 in place rather than drawing half a panel.
 
 ## The host half
@@ -106,14 +106,14 @@ one reason: a client bundle attaches to a profile row whose specifier is the bar
 package name, so a package with no host entry point has no row to hang its browser
 half on.
 
-**`inject: []` is deliberate.** Declaring `dockFlashPanel` there would make cordis
+**`inject: []` is deliberate.** Declaring `dshFlashPanel` there would make cordis
 silently skip `apply()` while the service is absent, so a broken install would look
 identical to "not installed". Instead `apply` resolves the service with
-`ctx.inject(['dockFlashPanel'], …)` and arms a **2000 ms watchdog** that logs this
+`ctx.inject(['dshFlashPanel'], …)` and arms a **2000 ms watchdog** that logs this
 loud error instead of no-opping:
 
 ```
-[dock-flash] the core panel service (dockFlashPanel) never arrived — the dsh-flash core is not installed, or its client half did not load. The panel will not be mounted into the workbench. Install or reinstall it with `dsh plugin install dsh-flash`, then reload.
+[dock-flash] the core panel service (dshFlashPanel) never arrived — the dsh-flash core is not installed, or its client half did not load. The panel will not be mounted into the workbench. Install or reinstall it with `dsh plugin install dsh-flash`, then reload.
 ```
 
 ## How the two rows are composed
@@ -133,7 +133,7 @@ the rows a profile names, plus the rows a composed package's own bundle patch
 inserts; nothing walks a dependency's `dsh.bundle.patch` merely because the
 dependency is present. `dsh-flash` is a real `dependencies` entry, so it lands on
 disk — but without the first row an adapter-only install would load no core plugin
-and publish no `dockFlashPanel`, and the adapter's watchdog would simply run out.
+and publish no `dshFlashPanel`, and the adapter's watchdog would simply run out.
 
 **Why the id stays `dock-flash`.** The entry id **is** the settings namespace.
 Consequently the settings namespace, the `dock-flash:*` switch ids and the

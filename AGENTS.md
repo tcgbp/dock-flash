@@ -88,10 +88,10 @@ Rules:
 - **A HOISTED package is not a COMPOSED row.** DSH composes the rows a profile names plus the rows a
   composed package's own bundle patch inserts. Nothing walks a dependency's `dsh.bundle.patch` merely
   because the dependency is on disk. So without row 1, an adapter-only install puts the core on disk, loads
-  no core plugin and publishes no `dockFlashPanel` — and the adapter just waits out its watchdog.
+  no core plugin and publishes no `dshFlashPanel` — and the adapter just waits out its watchdog.
 - **`insert` appends literally and does NOT dedupe by id.** A second patch layer inserting `id: dock-flash`
   would compose the core twice. The core defends itself with an idempotent `apply()` that returns early when
-  `ctx.get('dockFlashPanel')` already exists.
+  `ctx.get('dshFlashPanel')` already exists.
 - **The core's row id stays `dock-flash`, not `dsh-flash`.** An entry id **is** the settings namespace, so
   `dock-flash` is what every already-published preference lives under; the HTTP host routes, by contrast,
   live under `/plugins/dsh-flash/…`. Keeping the id means an upgrade migrates nothing. Only the row's
@@ -143,16 +143,16 @@ suffix, while graph-row keys are base names — so a suffixed entry is **silentl
 this file, so never restate the number here — it goes stale on every patch). React comes
 from `require('react')` — never `import` — and all elements are built with `h = React.createElement`.
 
-**The host plugin's `inject` is `[]` deliberately.** Declaring `dockFlashPanel` there would make cordis
+**The host plugin's `inject` is `[]` deliberately.** Declaring `dshFlashPanel` there would make cordis
 silently skip `apply()`, so a broken install would look exactly like "not installed". The plan requires the
 failure to be **LOUD**, so `apply()` instead:
 
-- awaits the service with `ctx.inject(['dockFlashPanel'], …)`, and
+- awaits the service with `ctx.inject(['dshFlashPanel'], …)`, and
 - arms `setTimeout(…, ADAPTER_SERVICE_WATCHDOG_MS)` — **2000 ms**, deliberately the same number as the core's
   `CLAIM_WATCHDOG_MS` — whose expiry `console.error`s the install/reload message.
 
 **`mountDockPanelAdapter(ctx, panelArg)` takes the service as an EXPLICIT first argument.** Cordis service
-resolution is asynchronous: `ctx.get('dockFlashPanel')` in the same tick as the `provide` returns
+resolution is asynchronous: `ctx.get('dshFlashPanel')` in the same tick as the `provide` returns
 `undefined`. The `ctx.get()` fallback still exists so the "service is missing" branch stays reachable. Any
 consumer must check `panel.version === 1`.
 
@@ -183,7 +183,7 @@ bailing out.
 **What the core publishes** — the adapter consumes it and registers nothing for the core:
 
 ```js
-dockFlashPanel = {
+dshFlashPanel = {
   version: 1, Panel, ErrorBoundary, Header, icon, registry,
   i18n: { t, L },   // the adapter's ONLY source of translated strings
   host: { claim, release, releaseOne, isClaimed },
@@ -240,7 +240,7 @@ assertion count is deliberately not written down: it drifts on every assertion a
 reads as authority.)
 
 1. module id/name;
-2. the loud watchdog naming both `dockFlashPanel` and `dsh-flash` at exactly 2000 ms;
+2. the loud watchdog naming both `dshFlashPanel` and `dsh-flash` at exactly 2000 ms;
 3. the happy path's five exact registration ids;
 4. the per-mount teardown calling `releaseOne` once and `release` **ZERO** times;
 5. dock-base absent;
@@ -323,7 +323,7 @@ releases: the two gates above still stand.
 
 | Package | Type | Purpose | Notes |
 |---|---|---|---|
-| `dsh-flash` `^1.0.0` | dependency | The panel core (another repository) | Plain dependency; supplies `dockFlashPanel` |
+| `dsh-flash` `^1.0.0` | dependency | The panel core (another repository) | Plain dependency; supplies `dshFlashPanel` |
 | `dock-base` | peer | `ctx.workbench` registry services | **NON-optional** — no `peerDependenciesMeta` |
 | `@deepseek-ai/dsh-client-locale` | **none** — inject only | Official `LocaleRuntime` (`locale` service) | **Load-order hint only.** The adapter never touches this service; it translates through the core's `panel.i18n`, which proxies it. Reach any service with `ctx.get('name')`, never `ctx.<name>`. Deliberately NOT a peer — a `@deepseek-ai/dsh*` peer is matched against the **DSH runtime version** and can disable the whole row |
 | `@deepseek-ai/cordis` `>=4.0.0-rc.1 <5.0.0-0 \|\| >=4.0.1-0 <5.0.0-0` | peer | Plugin framework | Required |
@@ -336,9 +336,9 @@ releases: the two gates above still stand.
 | Pitfall | Symptom | Fix |
 |---|---|---|
 | `"<pkg>/client"` in `dsh.client.inject` | Load-order hint silently ignored | Use base package names only |
-| `inject: ['dockFlashPanel']` on the host plugin | A broken install looks like "not installed" (cordis skips `apply()`) | Keep `inject: []`; use `ctx.inject([...])` |
+| `inject: ['dshFlashPanel']` on the host plugin | A broken install looks like "not installed" (cordis skips `apply()`) | Keep `inject: []`; use `ctx.inject([...])` |
 | Calling `panel.host.release()` from a per-mount disposer | A second mount loses its panel | Use `releaseOne()`; `release()` is the whole-host path |
-| Reading `ctx.get('dockFlashPanel')` in the same tick as the `provide` | `undefined` from an asynchronous service | Pass the service explicitly to `mountDockPanelAdapter` |
+| Reading `ctx.get('dshFlashPanel')` in the same tick as the `provide` | `undefined` from an asynchronous service | Pass the service explicitly to `mountDockPanelAdapter` |
 | A non-`insert` patch with a stale `name:` | DSH drops the whole `config:` block | Update `name:` to the real package name, keep `id:` |
 | Reading a service as a `ctx.<name>` **property** | The read **throws** `cannot get property "x" without inject` (a cordis `Proxy` get trap), aborting the mount — ⚡ stays, sidebar panel and Flash card never appear, console goes silent after `workbench mode` | Resolve services with `ctx.get('name')`, which returns `undefined` instead of throwing. `typeof ctx.<name>` does **not** help — `typeof` evaluates the getter and still throws |
 | A `@deepseek-ai/dsh*` **peerDependency** on this package | The whole row is **disabled** — panel gone, GUI says "incompatible with DSH x.y.z". The message names a version to bump; the real fix is deletion | Do not declare one. DSH matches it against the **DSH runtime version**, not the package's own, so no pin is safe. Declare the name in `dsh.client.inject` and reach the service with `ctx.get(...)` instead |
