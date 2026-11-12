@@ -5,8 +5,8 @@ since 3.0.0. It lives here rather than in `AGENTS.md` because it is a PROCEDURE 
 verifying, not a rule you need in mind while writing code.
 
 **Everything about the panel itself is verified in the core's repository.** The skins, the trigger
-positions, the overlay drag and its `__dockFlashOverlay()` probe, the proxy cluster and its test URL,
-the diagnostics log, panel reorder/visibility and `__dockFlashPanelOrder()`, the turn-rail selector
+positions, the overlay drag and its `dshFlashOverlay()` probe, the proxy cluster and its test URL,
+the diagnostics log, panel reorder/visibility and `dshFlashPanelOrder()`, the turn-rail selector
 drift check, host-backed preference migration — none of those identifiers exist in this package's
 `lib/client.js` any more. They belong to `dsh-flash`. If you find yourself adding an item about them
 here, it goes in the other repo.

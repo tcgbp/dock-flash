@@ -50,8 +50,8 @@ observe, major for anything removed or renamed.
 #      package.json        "version"
 #      lib/client.js       const CLIENT_VERSION — one constant, printed by the
 #                          boot log as `[dock-flash] adapter v<version>`. There
-#                          is no adapter probe; `__dockFlashOverlay()` and the
-#                          other `__dockFlash*()` readouts belong to the CORE
+#                          is no adapter probe; `dshFlashOverlay()` and the
+#                          other `dshFlash*()` readouts belong to the CORE
 #                          package and are not defined by this bundle.
 #    Add the CHANGELOG.md row at the same time.
 
