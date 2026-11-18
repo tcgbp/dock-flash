@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Dock Flash",
+    "description": "DSH 快捷控制面板的 dock-base 适配器 —— 通过 `ctx.workbench` 把面板挂载进 dock-base 工作台。面板本身是另一个独立包 `dsh-flash`。",
+    "detail": "README.zh-CN.md"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Dock Flash",
+    "description": "dock-base adapter for the DSH Quick Control panel — mounts the panel into the dock-base Workbench through `ctx.workbench`. The panel itself is the separate package `dsh-flash`.",
+    "detail": "README.md"
+  }
+}
