@@ -44,8 +44,8 @@
 - insert:
     # 1. The panel core. `name` is its package name; the id mirrors the core's
     #    own patch (`dsh-flash`) so both install paths share one namespace.
-    - id: dsh-flash
-      name: dsh-flash
+    # - id: dsh-flash
+    #  name: dsh-flash
     # 2. This adapter. A distinct id because the core already owns `dsh-flash`,
     #    and its `name` is this package — which is what attaches `lib/client.js`
     #    to a row, and the reason this host half exists at all.
